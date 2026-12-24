@@ -1,4 +1,5 @@
 const DAY_MS = 86_400_000
+const MAX_AMOUNT_CENTS = 100_000_000_000_00
 
 export type BucketId = 'current' | '1-30' | '31-60' | '61-90' | '90+'
 
@@ -10,27 +11,97 @@ export const BUCKETS: { id: BucketId; label: string }[] = [
   { id: '90+', label: '90+ days' },
 ]
 
-type SampleInvoice = {
-  id: string
+export type InvoiceDraft = {
+  key: string
   customer: string
-  amountCents: number
-  dueOffsetDays: number
+  number: string
+  amount: string
+  dueDate: string
   paid: boolean
 }
 
+export type DraftField = 'customer' | 'amount' | 'dueDate'
+export type DraftError = { field: DraftField; message: string }
+
 // Due dates are expressed relative to today so the demo never goes stale.
 // Negative offset = due that many days ago.
-const SAMPLE_INVOICES: SampleInvoice[] = [
-  { id: 'INV-1001', customer: 'Customer A', amountCents: 120_000, dueOffsetDays: 7, paid: false },
-  { id: 'INV-1002', customer: 'Customer B', amountCents: 80_000, dueOffsetDays: -13, paid: false },
-  { id: 'INV-1003', customer: 'Customer C', amountCents: 250_000, dueOffsetDays: -38, paid: false },
-  { id: 'INV-1004', customer: 'Customer D', amountCents: 60_000, dueOffsetDays: -79, paid: false },
-  { id: 'INV-1005', customer: 'Customer E', amountCents: 400_000, dueOffsetDays: -125, paid: false },
-  { id: 'INV-1006', customer: 'Customer F', amountCents: 90_000, dueOffsetDays: -52, paid: true },
+const SAMPLE_INVOICES = [
+  { number: 'INV-1001', customer: 'Customer A', amount: '1200', dueOffsetDays: 7, paid: false },
+  { number: 'INV-1002', customer: 'Customer B', amount: '800', dueOffsetDays: -13, paid: false },
+  { number: 'INV-1003', customer: 'Customer C', amount: '2500', dueOffsetDays: -38, paid: false },
+  { number: 'INV-1004', customer: 'Customer D', amount: '600', dueOffsetDays: -79, paid: false },
+  { number: 'INV-1005', customer: 'Customer E', amount: '4000', dueOffsetDays: -125, paid: false },
+  { number: 'INV-1006', customer: 'Customer F', amount: '900', dueOffsetDays: -52, paid: true },
 ]
 
+export function toIsoDate(date: Date) {
+  return date.toISOString().slice(0, 10)
+}
+
+export function todayIsoDate(now: Date = new Date()) {
+  return toIsoDate(now)
+}
+
+export function parseIsoDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const [, y, m, d] = match.map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d))
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {
+    return null
+  }
+  return date
+}
+
+export function sampleInvoices(todayIso: string): InvoiceDraft[] {
+  const today = parseIsoDate(todayIso) ?? parseIsoDate(todayIsoDate())!
+  return SAMPLE_INVOICES.map((inv, i) => ({
+    key: `sample-${i + 1}`,
+    customer: inv.customer,
+    number: inv.number,
+    amount: inv.amount,
+    dueDate: toIsoDate(new Date(today.getTime() + inv.dueOffsetDays * DAY_MS)),
+    paid: inv.paid,
+  }))
+}
+
+export function parseAmountCents(value: string): number | null {
+  const cleaned = value.trim().replace(/[$,\s]/g, '')
+  if (!/^-?\d+(\.\d{1,2})?$/.test(cleaned)) return null
+  const [whole, fraction = ''] = cleaned.replace('-', '').split('.')
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+  if (!Number.isSafeInteger(cents)) return null
+  return cleaned.startsWith('-') ? -cents : cents
+}
+
+export function validateDraft(draft: InvoiceDraft): DraftError[] {
+  const errors: DraftError[] = []
+  if (draft.customer.trim() === '') {
+    errors.push({ field: 'customer', message: 'Enter a customer name.' })
+  }
+  if (draft.amount.trim() === '') {
+    errors.push({ field: 'amount', message: 'Enter an amount.' })
+  } else {
+    const cents = parseAmountCents(draft.amount)
+    if (cents === null) {
+      errors.push({ field: 'amount', message: 'Amount must be a number, like 1200 or 1200.50.' })
+    } else if (cents <= 0) {
+      errors.push({ field: 'amount', message: 'Amount must be greater than zero.' })
+    } else if (cents > MAX_AMOUNT_CENTS) {
+      errors.push({ field: 'amount', message: 'Amount is too large.' })
+    }
+  }
+  if (draft.dueDate === '') {
+    errors.push({ field: 'dueDate', message: 'Enter a due date.' })
+  } else if (!parseIsoDate(draft.dueDate)) {
+    errors.push({ field: 'dueDate', message: 'Enter a valid due date.' })
+  }
+  return errors
+}
+
 export type AgedInvoice = {
-  id: string
+  key: string
+  number: string
   customer: string
   amountCents: number
   dueDate: Date
@@ -54,11 +125,8 @@ export type AgingReport = {
   totalOpenCents: number
   totalOverdueCents: number
   currentCents: number
+  invalidCount: number
   bucketsReconcile: boolean
-}
-
-function startOfUtcDay(date: Date) {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
 }
 
 export function bucketFor(daysPastDue: number): BucketId {
@@ -69,23 +137,31 @@ export function bucketFor(daysPastDue: number): BucketId {
   return '90+'
 }
 
-export function buildAgingReport(now: Date = new Date()): AgingReport {
-  const today = startOfUtcDay(now)
+export function buildAgingReport(drafts: InvoiceDraft[], todayIso: string): AgingReport {
+  const today = parseIsoDate(todayIso) ?? parseIsoDate(todayIsoDate())!
 
-  const invoices: AgedInvoice[] = SAMPLE_INVOICES.map((inv) => {
-    const dueDate = new Date(today.getTime() + inv.dueOffsetDays * DAY_MS)
+  const invoices: AgedInvoice[] = []
+  let invalidCount = 0
+  for (const draft of drafts) {
+    const amountCents = parseAmountCents(draft.amount)
+    const dueDate = parseIsoDate(draft.dueDate)
+    if (validateDraft(draft).length > 0 || amountCents === null || dueDate === null) {
+      invalidCount += 1
+      continue
+    }
     // Days past due is measured from the due date, never the invoice date.
     const daysPastDue = Math.round((today.getTime() - dueDate.getTime()) / DAY_MS)
-    return {
-      id: inv.id,
-      customer: inv.customer,
-      amountCents: inv.amountCents,
+    invoices.push({
+      key: draft.key,
+      number: draft.number.trim(),
+      customer: draft.customer.trim(),
+      amountCents,
       dueDate,
       daysPastDue,
       bucket: bucketFor(daysPastDue),
-      paid: inv.paid,
-    }
-  })
+      paid: draft.paid,
+    })
+  }
 
   const open = invoices.filter((inv) => !inv.paid)
   const totalOpenCents = open.reduce((sum, inv) => sum + inv.amountCents, 0)
@@ -122,15 +198,24 @@ export function buildAgingReport(now: Date = new Date()): AgingReport {
     totalOpenCents,
     totalOverdueCents,
     currentCents,
-    bucketsReconcile: bucketSum === totalOpenCents && currentCents + totalOverdueCents === totalOpenCents,
+    invalidCount,
+    bucketsReconcile:
+      bucketSum === totalOpenCents && currentCents + totalOverdueCents === totalOpenCents,
   }
 }
 
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const wholeDollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
+})
+
+const withCents = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 })
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -140,7 +225,9 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
-export const formatCurrency = (cents: number) => currencyFormatter.format(cents / 100)
+export const formatCurrency = (cents: number) =>
+  cents % 100 === 0 ? wholeDollars.format(cents / 100) : withCents.format(cents / 100)
 export const formatDate = (date: Date) => dateFormatter.format(date)
 export const formatShare = (share: number) => `${(share * 100).toFixed(1)}%`
 export const bucketLabel = (id: BucketId) => BUCKETS.find((b) => b.id === id)?.label ?? id
+export const daysLabel = (days: number) => `${days} ${days === 1 ? 'day' : 'days'}`
