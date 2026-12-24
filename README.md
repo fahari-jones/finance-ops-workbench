@@ -12,7 +12,7 @@ A business can show profit and still not have cash. Revenue may already be count
 
 ## Stage 1: Accounts Receivable Aging
 
-Stage 1 uses clearly labeled sample data. It shows:
+Stage 1 starts with clearly labeled sample data. Visitors can edit the sample invoices or replace them with their own numbers. It shows:
 
 - Total open receivables
 - Total overdue receivables
@@ -21,7 +21,7 @@ Stage 1 uses clearly labeled sample data. It shows:
 - Invoices sorted by collection priority
 - A short analyst note naming who to call first and why
 
-Stage 1 is currently a view-only demonstration using sample data. Editable invoice inputs are the next step, so visitors can test the calculations with their own numbers without creating an account or sending financial data anywhere.
+Visitors can edit customer names, invoice numbers, amounts, due dates, and paid status. They can also add or remove invoices and reset back to the sample data. Every total recalculates immediately in the browser. No account is required, edits are not saved, and financial information is not sent to a server.
 
 ### Rules I set for this stage
 
@@ -43,14 +43,6 @@ Stage 1 is currently a view-only demonstration using sample data. Editable invoi
 The income statement already counted this revenue as profit. None of it is cash until it is collected.
 
 ## Roadmap
-
-### Next: Editable Invoice Inputs
-
-- Edit customer names, amounts, due dates, and paid status
-- Add and remove invoices
-- Recalculate every total immediately in the browser
-- Reset back to the sample data
-- No account, saved data, or financial information sent to a server
 
 ### Stage 2: Payables and the Profit-to-Cash Bridge
 
@@ -80,9 +72,13 @@ Accounting supplies the truth. The owner, finance, sales, and operations make th
 
 The repository started private while I reviewed the generated code, permissions, and terms. Public visibility is a decision, not a default.
 
+### December 24, 2026 — Make it usable before presenting it
+
+Stage 1 began as a view-only sample. Before presenting the project publicly, I added editable invoice inputs so visitors can test the calculations themselves without creating an account or sending financial data anywhere.
+
 ## How AI Was Used
 
-AI generated the Stage 1 code from a detailed prompt. I set the concept, accounting rules, sample-data boundaries, tests, naming, permissions, and licensing decisions, then checked the result against those rules.
+AI generated the Stage 1 code from detailed prompts. I set the concept, accounting rules, sample-data boundaries, tests, naming, permissions, and licensing decisions, then checked the result against those rules.
 
 The point is not to hide the AI. The point is to show the judgment around it.
 
