@@ -40,12 +40,19 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
             </tr>
           </thead>
           <tbody>
+            {report.invoices.length === 0 && (
+              <tr className="border-t">
+                <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
+                  No valid invoices to rank.
+                </td>
+              </tr>
+            )}
             {report.invoices.map((inv) => {
               if (!inv.paid) rank += 1
-              const isTop = !inv.paid && rank === 1
+              const isTop = !inv.paid && rank === 1 && inv.daysPastDue > 0
               return (
                 <tr
-                  key={inv.id}
+                  key={inv.key}
                   className={`border-t ${inv.paid ? 'text-muted-foreground' : ''} ${
                     isTop ? 'bg-accent' : ''
                   }`}
@@ -56,7 +63,9 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
                       <span className={isTop ? 'font-semibold text-primary' : ''}>
                         {inv.customer}
                       </span>
-                      <span className="font-mono text-xs text-muted-foreground">{inv.id}</span>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {inv.number || 'No invoice #'}
+                      </span>
                     </div>
                   </th>
                   <td
@@ -87,6 +96,13 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
           </tbody>
         </table>
       </div>
+      {report.invalidCount > 0 && (
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {report.invalidCount === 1
+            ? '1 invoice with errors is not ranked until it is fixed.'
+            : `${report.invalidCount} invoices with errors are not ranked until they are fixed.`}
+        </p>
+      )}
     </section>
   )
 }
