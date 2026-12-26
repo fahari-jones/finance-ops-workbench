@@ -33,12 +33,24 @@ Visitors can edit customer names, invoice numbers, amounts, due dates, and paid 
 - Totals are calculated in code instead of hard-coded.
 - Sample data is labeled on the page. No real customer or company data is used.
 
-### Stage 1 sample result
+### Stage 1 sample scenarios
+
+Two labeled sample scenarios can be switched with buttons. Typical month loads by default. Typical month shows an early warning. Stress test shows what happens when nobody acts.
+
+**Typical month**
+
+- Total open receivables: **$10,250**
+- Total overdue: **$3,050**
+- Current: **$7,200**
+- Oldest balance: Customer H, **$250**, in the 90+ day bucket
+- Emerging risk: Customer F, **$900**, 38 days past due, before it crosses 60 days
+
+**Stress test**
 
 - Total open receivables: **$9,100**
 - Total overdue: **$7,900**
 - Current: **$1,200**
-- Largest collection priority: Customer E, **$4,000**, in the 90+ day bucket
+- Largest collection priority: Customer E, **$4,000**, in the 90+ day bucket (44% of open receivables)
 
 The income statement already counted this revenue as profit. None of it is cash until it is collected.
 

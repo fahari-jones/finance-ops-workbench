@@ -6,6 +6,9 @@ import {
   type AgingReport,
 } from '@/lib/receivables'
 
+// One customer holding this share of open receivables is a concentration risk.
+const CONCENTRATION_SHARE = 0.3
+
 export function AnalystNote({ report }: { report: AgingReport }) {
   const { totalOpenCents, totalOverdueCents, buckets, invalidCount } = report
   const open = report.invoices.filter((inv) => !inv.paid)
@@ -17,8 +20,31 @@ export function AnalystNote({ report }: { report: AgingReport }) {
   const over60 = buckets
     .filter((b) => b.id === '61-90' || b.id === '90+')
     .reduce((sum, b) => sum + b.amountCents, 0)
+  const under60Overdue = buckets
+    .filter((b) => b.id === '1-30' || b.id === '31-60')
+    .reduce((sum, b) => sum + b.amountCents, 0)
   const share = (cents: number) => (totalOpenCents === 0 ? 0 : cents / totalOpenCents)
   const topIsLargest = top && largest && top.amountCents >= largest.amountCents
+
+  const topCustomerCents = top
+    ? open
+        .filter((inv) => inv.customer === top.customer)
+        .reduce((sum, inv) => sum + inv.amountCents, 0)
+    : 0
+  const concentrated = top && share(topCustomerCents) >= CONCENTRATION_SHARE
+
+  // Emerging risk: a larger overdue balance that has not yet crossed 60 days.
+  const emerging = top
+    ? open
+        .filter(
+          (inv) =>
+            inv.key !== top.key &&
+            inv.daysPastDue > 0 &&
+            inv.daysPastDue <= 60 &&
+            inv.amountCents > top.amountCents,
+        )
+        .sort((a, b) => b.amountCents - a.amountCents || b.daysPastDue - a.daysPastDue)[0]
+    : undefined
 
   return (
     <section
@@ -41,6 +67,24 @@ export function AnalystNote({ report }: { report: AgingReport }) {
                 : `It is the oldest open balance, though not the largest — ${largest?.customer} owes ${formatCurrency(largest?.amountCents ?? 0)}`}
               , and the longer a receivable ages, the less likely it is to be collected in full.
             </p>
+            {concentrated && (
+              <p>
+                <strong>This is a severe concentration.</strong> {top.customer} alone accounts for{' '}
+                {formatCurrency(topCustomerCents)}, or {formatShare(share(topCustomerCents))} of
+                open receivables. If they do not pay, a large part of the cash we are counting on
+                is gone. Escalate now: stop further credit and agree on a payment date this week.
+              </p>
+            )}
+            {emerging && (
+              <p>
+                <strong>The bigger risk is newer.</strong> {emerging.customer} owes{' '}
+                {formatCurrency(emerging.amountCents)}, {daysLabel(emerging.daysPastDue)} past due
+                — larger than the oldest balance — and moves past 60 days in{' '}
+                {daysLabel(61 - emerging.daysPastDue)}. In total,{' '}
+                {formatCurrency(under60Overdue)} ({formatShare(share(under60Overdue))}) is 1–60
+                days late. Follow up on these now, while they are still easy to collect.
+              </p>
+            )}
             <p>
               Overall, {formatCurrency(totalOverdueCents)} of {formatCurrency(totalOpenCents)} in
               open receivables is late, and{' '}
