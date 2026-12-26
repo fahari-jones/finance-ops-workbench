@@ -23,16 +23,49 @@ export type InvoiceDraft = {
 export type DraftField = 'customer' | 'amount' | 'dueDate'
 export type DraftError = { field: DraftField; message: string }
 
+export type ScenarioId = 'typical' | 'stress'
+
+type SampleInvoice = {
+  number: string
+  customer: string
+  amount: string
+  dueOffsetDays: number
+  paid: boolean
+}
+
 // Due dates are expressed relative to today so the demo never goes stale.
 // Negative offset = due that many days ago.
-const SAMPLE_INVOICES = [
-  { number: 'INV-1001', customer: 'Customer A', amount: '1200', dueOffsetDays: 7, paid: false },
-  { number: 'INV-1002', customer: 'Customer B', amount: '800', dueOffsetDays: -13, paid: false },
-  { number: 'INV-1003', customer: 'Customer C', amount: '2500', dueOffsetDays: -38, paid: false },
-  { number: 'INV-1004', customer: 'Customer D', amount: '600', dueOffsetDays: -79, paid: false },
-  { number: 'INV-1005', customer: 'Customer E', amount: '4000', dueOffsetDays: -125, paid: false },
-  { number: 'INV-1006', customer: 'Customer F', amount: '900', dueOffsetDays: -52, paid: true },
+export const SCENARIOS: { id: ScenarioId; label: string; invoices: SampleInvoice[] }[] = [
+  {
+    id: 'typical',
+    label: 'Typical month',
+    invoices: [
+      { number: 'INV-1001', customer: 'Customer A', amount: '3200', dueOffsetDays: 7, paid: false },
+      { number: 'INV-1002', customer: 'Customer B', amount: '2400', dueOffsetDays: 14, paid: false },
+      { number: 'INV-1003', customer: 'Customer C', amount: '1600', dueOffsetDays: 0, paid: false },
+      { number: 'INV-1004', customer: 'Customer D', amount: '900', dueOffsetDays: -8, paid: false },
+      { number: 'INV-1005', customer: 'Customer E', amount: '600', dueOffsetDays: -21, paid: false },
+      { number: 'INV-1006', customer: 'Customer F', amount: '900', dueOffsetDays: -38, paid: false },
+      { number: 'INV-1007', customer: 'Customer G', amount: '400', dueOffsetDays: -72, paid: false },
+      { number: 'INV-1008', customer: 'Customer H', amount: '250', dueOffsetDays: -104, paid: false },
+      { number: 'INV-1009', customer: 'Customer I', amount: '900', dueOffsetDays: -18, paid: true },
+    ],
+  },
+  {
+    id: 'stress',
+    label: 'Stress test',
+    invoices: [
+      { number: 'INV-1001', customer: 'Customer A', amount: '1200', dueOffsetDays: 7, paid: false },
+      { number: 'INV-1002', customer: 'Customer B', amount: '800', dueOffsetDays: -13, paid: false },
+      { number: 'INV-1003', customer: 'Customer C', amount: '2500', dueOffsetDays: -38, paid: false },
+      { number: 'INV-1004', customer: 'Customer D', amount: '600', dueOffsetDays: -79, paid: false },
+      { number: 'INV-1005', customer: 'Customer E', amount: '4000', dueOffsetDays: -125, paid: false },
+      { number: 'INV-1006', customer: 'Customer F', amount: '900', dueOffsetDays: -52, paid: true },
+    ],
+  },
 ]
+
+export const DEFAULT_SCENARIO: ScenarioId = 'typical'
 
 export function toIsoDate(date: Date) {
   return date.toISOString().slice(0, 10)
@@ -53,10 +86,11 @@ export function parseIsoDate(value: string): Date | null {
   return date
 }
 
-export function sampleInvoices(todayIso: string): InvoiceDraft[] {
+export function sampleInvoices(todayIso: string, scenarioId: ScenarioId): InvoiceDraft[] {
   const today = parseIsoDate(todayIso) ?? parseIsoDate(todayIsoDate())!
-  return SAMPLE_INVOICES.map((inv, i) => ({
-    key: `sample-${i + 1}`,
+  const scenario = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0]
+  return scenario.invoices.map((inv, i) => ({
+    key: `${scenario.id}-${i + 1}`,
     customer: inv.customer,
     number: inv.number,
     amount: inv.amount,

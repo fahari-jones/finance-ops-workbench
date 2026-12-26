@@ -5,16 +5,23 @@ import { AnalystNote } from '@/components/analyst-note'
 import { BucketTable } from '@/components/bucket-table'
 import { InvoiceEditor } from '@/components/invoice-editor'
 import { InvoiceTable } from '@/components/invoice-table'
+import { ScenarioPicker } from '@/components/scenario-picker'
 import { SummaryCards } from '@/components/summary-cards'
 import {
   buildAgingReport,
+  DEFAULT_SCENARIO,
   formatDate,
   sampleInvoices,
+  SCENARIOS,
   type InvoiceDraft,
+  type ScenarioId,
 } from '@/lib/receivables'
 
 export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
-  const [drafts, setDrafts] = useState<InvoiceDraft[]>(() => sampleInvoices(todayIso))
+  const [scenario, setScenario] = useState<ScenarioId>(DEFAULT_SCENARIO)
+  const [drafts, setDrafts] = useState<InvoiceDraft[]>(() =>
+    sampleInvoices(todayIso, DEFAULT_SCENARIO),
+  )
   const [focusKey, setFocusKey] = useState<string | null>(null)
   const nextId = useRef(1)
 
@@ -42,9 +49,17 @@ export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
   }
 
   const resetDrafts = () => {
-    setDrafts(sampleInvoices(todayIso))
+    setDrafts(sampleInvoices(todayIso, scenario))
     setFocusKey(null)
   }
+
+  const selectScenario = (id: ScenarioId) => {
+    setScenario(id)
+    setDrafts(sampleInvoices(todayIso, id))
+    setFocusKey(null)
+  }
+
+  const scenarioLabel = SCENARIOS.find((s) => s.id === scenario)?.label
 
   return (
     <>
@@ -59,9 +74,11 @@ export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
           </p>
         </div>
         <p className="self-start rounded-sm border-2 border-primary px-3 py-1 font-mono text-xs font-medium uppercase tracking-widest text-primary sm:self-auto">
-          Sample data
+          Sample data · {scenarioLabel}
         </p>
       </div>
+
+      <ScenarioPicker selected={scenario} onSelect={selectScenario} />
 
       <InvoiceEditor
         drafts={drafts}
