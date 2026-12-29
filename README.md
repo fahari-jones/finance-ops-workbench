@@ -10,6 +10,8 @@ I am a Finance and Data Analytics student building this workbench in public stag
 
 A business can show profit and still not have cash. Revenue may already be counted while customers have not paid yet. This project follows that gap and turns it into a plain-English next step.
 
+The current proof starts with a sample month that earned **$6,000** of net profit while cash fell by **$1,000**, from **$10,000** to **$9,000**. The page proves the difference through the income statement, accounts receivable, bills/accounts payable, inventory, accrued payroll, equipment and depreciation, loan principal, balance-sheet changes, and a bank proof.
+
 ## Stage 1: Accounts Receivable Aging
 
 Stage 1 starts with clearly labeled sample data. Visitors can edit the sample invoices or replace them with their own numbers. It shows:
@@ -21,7 +23,7 @@ Stage 1 starts with clearly labeled sample data. Visitors can edit the sample in
 - Invoices sorted by collection priority
 - A short analyst note naming who to call first and why
 
-Visitors can edit customer names, invoice numbers, amounts, due dates, and paid status. They can also add or remove invoices and reset back to the sample data. Every total recalculates immediately in the browser. No account is required, edits are not saved, and financial information is not sent to a server.
+Visitors can edit customer names, invoice numbers, amounts, due dates, and paid status. They can also add or remove invoices and reset back to the sample data. Every total recalculates immediately in the browser. No account is required and financial information is not sent to a server.
 
 ### Rules I set for this stage
 
@@ -54,21 +56,49 @@ Two labeled sample scenarios can be switched with buttons. Typical month loads b
 
 The income statement already counted this revenue as profit. None of it is cash until it is collected.
 
+## Stage 2: Bills, Payables, and the Profit-to-Cash Bridge
+
+Stage 2 expands the same sample company around the original question. It adds:
+
+- An editable income statement whose net profit and depreciation feed the bridge
+- A profit-to-cash bridge from net profit to operating cash flow and ending cash
+- Beginning and ending accounts receivable, with the increase feeding the bridge
+- Editable vendor bills and accounts payable due buckets: Overdue, Due in 1–7 days, Due in 8–30 days, and Due after 30 days
+- Paid-bill exclusion and duplicate-bill warnings
+- Beginning and ending balance-sheet changes that must balance
+- A bank proof comparing calculated ending cash with the bank statement
+- An analyst note and decision cards for Accounting, Sales, Operations, Finance, and the Owner
+- What-if controls for collecting more, delaying inventory, requiring deposits, and delaying equipment
+
+In the default Typical month, both balance sheets balance, equity rises by net profit, receivable and payable buckets reconcile, there are no duplicate bills, and cash reconciles to the bank.
+
+## Private preview: one-entry unified engine
+
+The transitional daily-entry preview had a real flaw: a $1,000 invoice entered in the daily log could also be typed into revenue and open invoices at month-end, counting it twice. This private copy removes the second system. There is one transaction list, and every report is derived from opening balances plus those transactions:
+
+- **Invoice issued** raises revenue and accounts receivable once. Its **payment** later raises cash and lowers receivables, with no new revenue.
+- **Vendor bill received** raises the expense (or inventory/equipment) and accounts payable once. **Paying it** lowers payables and cash, with no new expense.
+- Cash sales, cash expenses, inventory purchases and use, prepaid purchases and use, accruals and accrual payments, equipment purchases, depreciation, loan borrowing and principal payments, owner contributions and draws, and analyst notes each have one explicit posting rule shown in the entry form.
+- The income statement, open-invoice and open-bill aging, balance-sheet changes, profit-to-cash bridge, bank proof, analyst read, department decisions, month-over-month comparison, and yearly rollups are all calculated. The only month-end number typed by hand is the bank statement balance, because it comes from outside the books.
+- Opening accounts receivable/payable are the sum of opening open invoices/bills, so the list and the balance cannot disagree. Corrections edit a transaction and every affected month recalculates; void keeps a record visible while posting nothing.
+- The labeled sample company carries 14 prior months of daily transactions into the current month, which still proves $6,000 net profit, $3,000 operating cash flow, cash down $1,000 to $9,000, receivables $6,250 to $10,250, payables $3,000 to $4,500, balance sheet $31,250 to $38,250, and a $0 bank difference. Posting-rule and double-count tests run with `npm test`.
+
+Records are kept in the browser's own storage (IndexedDB, with a localStorage fallback), so they survive closing the browser and turning the computer off, and the page asks the browser for persistent storage to protect them from automatic cleanup. They are not sent to Fahari, GitHub, or Vercel and do not sync across devices. Clearing the site's browser data, switching browsers, or private browsing can remove them, so the page includes JSON backup export/import for the full books and CSV export for transactions. This is not an account system yet; a server database later would store the same transaction model per user so records follow the business across devices.
+
 ## Roadmap
 
-### Stage 2: Payables and the Profit-to-Cash Bridge
+### Next: Prevention
 
-- Accounts payable due dates and overdue bills
-- Duplicate-invoice warnings
-- Cash on hand plus expected collections, minus bills due and planned expenses
-- A clear answer to: can we breathe next month?
+- Customer-level exposure and credit limits
+- Reasons an invoice went late
+- Terms, invoice timing, deposits, and pause/hold decisions
+- Department owners and next actions before balances age further
 
-### Stage 3: What-If Scenarios
+### Later: Month-End Close
 
-- Customers pay late
-- The oldest invoice never pays
-- A bill is delayed or renegotiated
-- Plain-English analyst notes with visible, adjustable assumptions
+- Bank reconciliation detail
+- Close checklist and supporting-document readiness
+- Additional what-if scenarios only when they sharpen the profit-to-cash proof
 
 ## Decision Log
 
@@ -88,9 +118,17 @@ The repository started private while I reviewed the generated code, permissions,
 
 Stage 1 began as a view-only sample. Before presenting the project publicly, I added editable invoice inputs so visitors can test the calculations themselves without creating an account or sending financial data anywhere.
 
+### December 29, 2026 — Enter once, derive everything
+
+Daily entry beside editable month-end inputs invited double-counting: the same invoice could be entered in both places. I unified them into one transaction source with explicit posting rules. Reports are calculated, never typed, so an event cannot be counted twice. The tool still stays inside the profit-to-cash proof; it is not a general accounting suite.
+
+### December 29, 2026 — Stay inside the proof
+
+I rejected expanding into a general accounting suite. Every module must help prove why profit is not cash. Bills/accounts payable, the bridge, balance-sheet changes, bank proof, department decisions, and what-if controls were added for that purpose.
+
 ## How AI Was Used
 
-AI generated the Stage 1 code from detailed prompts. I set the concept, accounting rules, sample-data boundaries, tests, naming, permissions, and licensing decisions, then checked the result against those rules.
+AI generated code from detailed prompts. I set the concept, accounting rules, sample-data boundaries, tests, naming, permissions, and licensing decisions, then checked the result against those rules.
 
 The point is not to hide the AI. The point is to show the judgment around it.
 

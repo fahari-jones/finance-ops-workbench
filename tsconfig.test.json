@@ -1,0 +1,1 @@
+{"compilerOptions":{"esModuleInterop":true,"module":"commonjs","moduleResolution":"node","outDir":".test-dist","skipLibCheck":true,"strict":true,"target":"ES2022","types":["node"]},"include":["lib/engine.ts","lib/seed.ts","lib/proof.ts","lib/receivables.ts","lib/payables.ts","tests/engine.test.ts"]}

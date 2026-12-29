@@ -10,6 +10,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-negative-surface: var(--negative-surface);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -47,7 +48,9 @@
   --muted-foreground: #5b625e;
   --accent: #e6efea;
   --accent-foreground: #1d5e43;
-  --destructive: #1d5e43;
+  /* Cash absorbed: a muted ledger red, always paired with a minus sign and a word. */
+  --destructive: #a13d2d;
+  --negative-surface: #f8ecea;
   --border: #d9ddda;
   --input: #d9ddda;
   --ring: #1d5e43;

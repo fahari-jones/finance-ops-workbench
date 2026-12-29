@@ -17,7 +17,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Why Profit Isn't Cash — Finance Operations Workbench",
   description:
-    'Stage 1: an accounts receivable aging view built for the analyst who has to decide, using the numbers accounting keeps honest.',
+    'A connected, editable sample month proving how a business can earn a profit while its bank balance falls: income statement, profit-to-cash bridge, receivables, payables, balance sheet, and bank proof.',
   generator: 'v0.app',
   icons: {
     icon: [
