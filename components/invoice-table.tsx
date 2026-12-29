@@ -2,6 +2,9 @@ import { bucketLabel, formatCurrency, formatDate, type AgingReport } from '@/lib
 
 export function InvoiceTable({ report }: { report: AgingReport }) {
   let rank = 0
+  const openInvoices = report.invoices.filter((inv) => !inv.paid)
+  const paidInvoices = report.invoices.filter((inv) => inv.paid)
+  const paidTotal = paidInvoices.reduce((sum, inv) => sum + inv.amountCents, 0)
 
   return (
     <section aria-labelledby="invoices-heading" className="flex flex-col gap-3">
@@ -10,8 +13,8 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
           Invoices by collection priority
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Oldest overdue first; larger balances break ties. Paid invoices are listed for reference
-          and excluded from every total.
+          Oldest overdue first; larger balances break ties. Paid invoices are collapsed below and
+          excluded from every total.
         </p>
       </div>
       <div className="overflow-x-auto rounded-md border">
@@ -40,14 +43,14 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
             </tr>
           </thead>
           <tbody>
-            {report.invoices.length === 0 && (
+            {openInvoices.length === 0 && (
               <tr className="border-t">
                 <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
                   No valid invoices to rank.
                 </td>
               </tr>
             )}
-            {report.invoices.map((inv) => {
+            {openInvoices.map((inv) => {
               if (!inv.paid) rank += 1
               const isTop = !inv.paid && rank === 1 && inv.daysPastDue > 0
               return (
@@ -96,6 +99,28 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
           </tbody>
         </table>
       </div>
+      {paidInvoices.length > 0 && (
+        <details className="rounded-md border p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            Paid invoices ({paidInvoices.length}, {formatCurrency(paidTotal)}) — excluded from
+            every total.
+          </summary>
+          <ul className="mt-3 flex max-h-80 flex-col divide-y divide-border overflow-y-auto text-sm text-muted-foreground">
+            {paidInvoices.map((inv) => (
+              <li key={inv.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>
+                  {inv.customer} · <span className="font-mono text-xs">{inv.number || 'No invoice #'}</span>
+                </span>
+                <span className="font-mono tabular-nums line-through">
+                  {formatCurrency(inv.amountCents)}
+                </span>
+                <span className="font-mono tabular-nums">{formatDate(inv.dueDate)}</span>
+                <span className="rounded-sm border px-2 py-0.5 text-xs">Paid · excluded</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {report.invalidCount > 0 && (
         <p className="text-sm leading-relaxed text-muted-foreground">
           {report.invalidCount === 1
