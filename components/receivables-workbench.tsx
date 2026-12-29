@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { AnalystNote } from '@/components/analyst-note'
 import { BucketTable } from '@/components/bucket-table'
 import { InvoiceEditor } from '@/components/invoice-editor'
@@ -8,27 +8,34 @@ import { InvoiceTable } from '@/components/invoice-table'
 import { ScenarioPicker } from '@/components/scenario-picker'
 import { SummaryCards } from '@/components/summary-cards'
 import {
-  buildAgingReport,
-  DEFAULT_SCENARIO,
   formatDate,
   sampleInvoices,
   SCENARIOS,
+  type AgingReport,
   type InvoiceDraft,
   type ScenarioId,
 } from '@/lib/receivables'
 
-export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
-  const [scenario, setScenario] = useState<ScenarioId>(DEFAULT_SCENARIO)
-  const [drafts, setDrafts] = useState<InvoiceDraft[]>(() =>
-    sampleInvoices(todayIso, DEFAULT_SCENARIO),
-  )
+export function ReceivablesWorkbench({
+  todayIso,
+  scenario,
+  drafts,
+  report,
+  onScenarioChange,
+  onDraftsChange,
+}: {
+  todayIso: string
+  scenario: ScenarioId
+  drafts: InvoiceDraft[]
+  report: AgingReport
+  onScenarioChange: (id: ScenarioId) => void
+  onDraftsChange: Dispatch<SetStateAction<InvoiceDraft[]>>
+}) {
   const [focusKey, setFocusKey] = useState<string | null>(null)
   const nextId = useRef(1)
 
-  const report = useMemo(() => buildAgingReport(drafts, todayIso), [drafts, todayIso])
-
   const updateDraft = (key: string, patch: Partial<InvoiceDraft>) =>
-    setDrafts((current) => current.map((d) => (d.key === key ? { ...d, ...patch } : d)))
+    onDraftsChange((current) => current.map((d) => (d.key === key ? { ...d, ...patch } : d)))
 
   const addDraft = () => {
     const key = `new-${nextId.current++}`
@@ -36,7 +43,7 @@ export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
       const n = Number(/(\d+)$/.exec(d.number)?.[1] ?? 0)
       return Number.isFinite(n) && n > max ? n : max
     }, 1000)
-    setDrafts((current) => [
+    onDraftsChange((current) => [
       ...current,
       { key, customer: '', number: `INV-${highest + 1}`, amount: '', dueDate: todayIso, paid: false },
     ])
@@ -44,28 +51,27 @@ export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
   }
 
   const removeDraft = (key: string) => {
-    setDrafts((current) => current.filter((d) => d.key !== key))
+    onDraftsChange((current) => current.filter((d) => d.key !== key))
     setFocusKey(null)
   }
 
   const resetDrafts = () => {
-    setDrafts(sampleInvoices(todayIso, scenario))
+    onDraftsChange(sampleInvoices(todayIso, scenario))
     setFocusKey(null)
   }
 
   const selectScenario = (id: ScenarioId) => {
-    setScenario(id)
-    setDrafts(sampleInvoices(todayIso, id))
+    onScenarioChange(id)
     setFocusKey(null)
   }
 
   const scenarioLabel = SCENARIOS.find((s) => s.id === scenario)?.label
 
   return (
-    <>
+    <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="text-2xl font-semibold">Accounts receivable aging</h2>
+          <h3 className="text-xl font-semibold">Accounts receivable aging</h3>
           <p className="text-sm text-muted-foreground">
             As of{' '}
             <time dateTime={todayIso} className="font-mono">
@@ -95,6 +101,6 @@ export function ReceivablesWorkbench({ todayIso }: { todayIso: string }) {
         <InvoiceTable report={report} />
         <AnalystNote report={report} />
       </div>
-    </>
+    </div>
   )
 }

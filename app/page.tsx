@@ -1,5 +1,5 @@
 import { connection } from 'next/server'
-import { ReceivablesWorkbench } from '@/components/receivables-workbench'
+import { ProofWorkbench } from '@/components/proof-workbench'
 import { todayIsoDate } from '@/lib/receivables'
 
 export default async function Page() {
@@ -12,7 +12,7 @@ export default async function Page() {
       <header className="border-b">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 md:px-6 md:py-14">
           <p className="font-mono text-xs uppercase tracking-widest text-primary">
-            Finance Operations Workbench · Stage 1
+            Finance Operations Workbench
           </p>
           <h1 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">
             {"Why Profit Isn't Cash"}
@@ -23,15 +23,14 @@ export default async function Page() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10 md:px-6">
-        <ReceivablesWorkbench todayIso={todayIso} />
+      <main className="mx-auto flex max-w-5xl flex-col gap-12 px-4 py-10 md:px-6">
+        <ProofWorkbench todayIso={todayIso} />
       </main>
 
       <footer className="border-t">
         <div className="mx-auto max-w-5xl px-4 py-8 md:px-6">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Stage 1 of a workbench being built in versions. Stage 2: payables and the
-            profit-to-cash bridge. Stage 3: what-if scenarios.
+            {"Sample data only. Edits stay in your browser. Built to prove why profit isn't cash."}
           </p>
         </div>
       </footer>

@@ -52,7 +52,7 @@ export function AnalystNote({ report }: { report: AgingReport }) {
       className="flex flex-col gap-3 rounded-md border-t-4 border-primary bg-muted p-6"
     >
       <h2 id="note-heading" className="text-lg font-semibold">
-        Analyst note
+        Collections note
       </h2>
       <div className="flex max-w-prose flex-col gap-3 leading-relaxed">
         {top ? (
@@ -65,7 +65,7 @@ export function AnalystNote({ report }: { report: AgingReport }) {
               {topIsLargest
                 ? 'It is both the oldest and the largest open balance'
                 : `It is the oldest open balance, though not the largest — ${largest?.customer} owes ${formatCurrency(largest?.amountCents ?? 0)}`}
-              , and the longer a receivable ages, the less likely it is to be collected in full.
+.
             </p>
             {concentrated && (
               <p>
@@ -85,21 +85,11 @@ export function AnalystNote({ report }: { report: AgingReport }) {
                 days late. Follow up on these now, while they are still easy to collect.
               </p>
             )}
-            <p>
-              Overall, {formatCurrency(totalOverdueCents)} of {formatCurrency(totalOpenCents)} in
-              open receivables is late, and{' '}
-              {over60 > 0
-                ? `${formatCurrency(over60)} (${formatShare(share(over60))}) is more than 60 days old`
-                : 'none of it is more than 60 days old'}
-              . The income statement already counted this revenue as profit — none of it is cash
-              until it is collected.
-            </p>
           </>
         ) : totalOpenCents > 0 ? (
           <p>
             <strong>Nothing is overdue.</strong> All {formatCurrency(totalOpenCents)} in open
-            receivables is current, so there is no collection priority today. It is still profit,
-            not cash, until customers pay.
+            receivables is current, so there is no collection priority today.
           </p>
         ) : (
           <p>

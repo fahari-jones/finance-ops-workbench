@@ -10,6 +10,8 @@ I am a Finance and Data Analytics student building this workbench in public stag
 
 A business can show profit and still not have cash. Revenue may already be counted while customers have not paid yet. This project follows that gap and turns it into a plain-English next step.
 
+The current proof starts with a sample month that earned **$6,000** of net profit while cash fell by **$1,000**, from **$10,000** to **$9,000**. The page proves the difference through the income statement, accounts receivable, bills/accounts payable, inventory, accrued payroll, equipment and depreciation, loan principal, balance-sheet changes, and a bank proof.
+
 ## Stage 1: Accounts Receivable Aging
 
 Stage 1 starts with clearly labeled sample data. Visitors can edit the sample invoices or replace them with their own numbers. It shows:
@@ -54,21 +56,36 @@ Two labeled sample scenarios can be switched with buttons. Typical month loads b
 
 The income statement already counted this revenue as profit. None of it is cash until it is collected.
 
+## Stage 2: Bills, Payables, and the Profit-to-Cash Bridge
+
+Stage 2 expands the same sample company around the original question. It adds:
+
+- An editable income statement whose net profit and depreciation feed the bridge
+- A profit-to-cash bridge from net profit to operating cash flow and ending cash
+- Beginning and ending accounts receivable, with the increase feeding the bridge
+- Editable vendor bills and accounts payable due buckets: Overdue, Due in 1–7 days, Due in 8–30 days, and Due after 30 days
+- Paid-bill exclusion and duplicate-bill warnings
+- Beginning and ending balance-sheet changes that must balance
+- A bank proof comparing calculated ending cash with the bank statement
+- An analyst note and decision cards for Accounting, Sales, Operations, Finance, and the Owner
+- What-if controls for collecting more, delaying inventory, requiring deposits, and delaying equipment
+
+The sample proof checks are visible on the page. In the default Typical month, all nine pass: both balance sheets balance, equity rises by net profit, receivable and payable buckets reconcile, there are no duplicate bills, and cash reconciles to the bank.
+
 ## Roadmap
 
-### Stage 2: Payables and the Profit-to-Cash Bridge
+### Next: Prevention
 
-- Accounts payable due dates and overdue bills
-- Duplicate-invoice warnings
-- Cash on hand plus expected collections, minus bills due and planned expenses
-- A clear answer to: can we breathe next month?
+- Customer-level exposure and credit limits
+- Reasons an invoice went late
+- Terms, invoice timing, deposits, and pause/hold decisions
+- Department owners and next actions before balances age further
 
-### Stage 3: What-If Scenarios
+### Later: Month-End Close
 
-- Customers pay late
-- The oldest invoice never pays
-- A bill is delayed or renegotiated
-- Plain-English analyst notes with visible, adjustable assumptions
+- Bank reconciliation detail
+- Close checklist and supporting-document readiness
+- Additional what-if scenarios only when they sharpen the profit-to-cash proof
 
 ## Decision Log
 
@@ -88,9 +105,13 @@ The repository started private while I reviewed the generated code, permissions,
 
 Stage 1 began as a view-only sample. Before presenting the project publicly, I added editable invoice inputs so visitors can test the calculations themselves without creating an account or sending financial data anywhere.
 
+### December 29, 2026 — Stay inside the proof
+
+I rejected expanding into a general accounting suite. Every module must help prove why profit is not cash. Bills/accounts payable, the bridge, balance-sheet changes, bank proof, department decisions, and what-if controls were added for that purpose.
+
 ## How AI Was Used
 
-AI generated the Stage 1 code from detailed prompts. I set the concept, accounting rules, sample-data boundaries, tests, naming, permissions, and licensing decisions, then checked the result against those rules.
+AI generated code from detailed prompts. I set the concept, accounting rules, sample-data boundaries, tests, naming, permissions, and licensing decisions, then checked the result against those rules.
 
 The point is not to hide the AI. The point is to show the judgment around it.
 
