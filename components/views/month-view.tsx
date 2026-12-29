@@ -88,7 +88,7 @@ export function MonthView() {
       <CollapsibleSection
         id="income"
         title="Where the profit came from"
-        summary={`Revenue ${formatMoney(proof.income.revenue)} · gross profit ${formatMoney(proof.income.gross)} · net profit ${formatMoney(proof.income.net)}. Income statement detail is inside.`}
+        summary={`Revenue ${formatMoney(proof.income.revenue)} · gross profit ${formatMoney(proof.income.gross)} · net profit ${formatMoney(proof.income.net)}.`}
       >
         <IncomeStatement proof={proof} />
       </CollapsibleSection>
@@ -96,7 +96,7 @@ export function MonthView() {
       <CollapsibleSection
         id="receivables"
         title="Accounts receivable — profit waiting to become cash"
-        summary={`Open ${formatMoney(month.arReport.totalOpenCents)} · overdue ${formatMoney(month.arReport.totalOverdueCents)} as of ${asOfLabel} · current ${formatMoney(month.arReport.currentCents)}. Aging, collection priority, and the collections note are inside. Paid invoices stay collapsed inside.`}
+        summary={`Open ${formatMoney(month.arReport.totalOpenCents)} · overdue ${formatMoney(month.arReport.totalOverdueCents)} as of ${asOfLabel} · current ${formatMoney(month.arReport.currentCents)}. Paid invoices are collapsed below.`}
       >
         <Rollforward
           beginningLabel="Beginning accounts receivable"
@@ -118,7 +118,7 @@ export function MonthView() {
       <CollapsibleSection
         id="payables"
         title="Bills / accounts payable — expenses waiting to take cash"
-        summary={`Open bills ${formatMoney(proof.ap.ending)}, up ${formatMoney(proof.ap.increase)} this month. Due buckets are inside.`}
+        summary={`Open bills ${formatMoney(proof.ap.ending)}, up ${formatMoney(proof.ap.increase)} this month.`}
       >
         <Rollforward
           beginningLabel="Beginning accounts payable"
@@ -137,7 +137,7 @@ export function MonthView() {
       <CollapsibleSection
         id="balance-sheet"
         title="Balance sheet changes behind the bridge"
-        summary={`Assets ${formatMoney(proof.balanceSheet.begin.assets)} to ${formatMoney(proof.balanceSheet.end.assets)}. Every account is inside.`}
+        summary={`Assets ${formatMoney(proof.balanceSheet.begin.assets)} to ${formatMoney(proof.balanceSheet.end.assets)}.`}
       >
         <BalanceSheet proof={proof} />
       </CollapsibleSection>
@@ -145,7 +145,7 @@ export function MonthView() {
       <CollapsibleSection
         id="bank"
         title="Bank reconciliation"
-        summary={`Calculated ending cash ${formatMoney(proof.bank.calculated)} · difference ${formatMoney(proof.bank.difference)}. Enter the bank statement balance inside.`}
+        summary={`Calculated ending cash ${formatMoney(proof.bank.calculated)} · difference ${formatMoney(proof.bank.difference)}.`}
       >
         <BankProof
           proof={proof}
@@ -157,7 +157,7 @@ export function MonthView() {
       <CollapsibleSection
         id="what-if"
         title="What if we acted?"
-        summary="Timing choices that change cash without changing profit. Try amounts inside."
+        summary="Timing choices that change cash without changing profit."
       >
         <WhatIf proof={proof} inputs={state.whatIfInputs} onField={state.setWhatIfField} />
       </CollapsibleSection>

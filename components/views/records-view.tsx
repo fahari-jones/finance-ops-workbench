@@ -57,23 +57,6 @@ export function RecordsView() {
         </div>
       </section>
 
-      <details className="rounded-md border p-5">
-        <summary className="cursor-pointer font-medium">How browser storage works here</summary>
-        <div className="mt-3 flex max-w-3xl flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
-          <p>
-            Records are kept in this browser&apos;s own storage (IndexedDB), so they are still
-            here when you come back — even after closing the browser or turning the computer off.
-            They are not sent to Fahari, GitHub, or Vercel and do not sync across devices.
-          </p>
-          <p>
-            Clearing this site&apos;s browser data, using a different browser, or private
-            browsing can remove them. Persistent storage, when the browser grants it, protects
-            against automatic cleanup; when it is not granted, the exported backup is the
-            long-term safety copy.
-          </p>
-        </div>
-      </details>
-
       <section aria-labelledby="reset-heading" className="rounded-md border p-5">
         <h3 id="reset-heading" className="text-lg font-semibold tracking-tight">
           Sample data

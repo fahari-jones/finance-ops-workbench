@@ -78,8 +78,6 @@ export default async function RootLayout({
               <div className="mx-auto max-w-5xl px-4 py-8 md:px-6">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Sample records are labeled. Reports are calculated from the transaction list.
-                  Records remain in this browser on this device and do not sync; use Records to
-                  export or restore a backup.
                 </p>
               </div>
             </footer>

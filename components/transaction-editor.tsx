@@ -311,7 +311,7 @@ export function TransactionEditor({
           <details className="rounded-md border p-4">
             <summary className="cursor-pointer text-sm font-medium">
               Opening open items ({openingTxns.length}) — already open when the books started.
-              Review or correct them inside.
+             
             </summary>
             <ul className="mt-3 flex max-h-80 flex-col divide-y divide-border overflow-y-auto text-sm">
               {openingTxns.map((txn) => (

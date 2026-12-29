@@ -126,7 +126,7 @@ export function HistoryPanel({ history, selectedKey, onSelectMonth }: Props) {
       <CollapsibleSection
         id="paid-history"
         title="Paid invoice history"
-        summary={`${paidInvoices.length} paid invoices totalling ${formatCurrency(paidTotal)}, excluded from every open total. The list is inside.`}
+        summary={`${paidInvoices.length} paid invoices totalling ${formatCurrency(paidTotal)}, excluded from every open total.`}
       >
         {paidInvoices.length === 0 ? (
           <p className="text-sm text-muted-foreground">No paid invoices yet.</p>

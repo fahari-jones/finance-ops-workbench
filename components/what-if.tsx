@@ -47,7 +47,7 @@ export function WhatIf({
           <tbody>
             <tr className="border-t">
               <th scope="row" className="px-4 py-3 text-left font-normal">
-                Ending cash per the books
+                Per the books
               </th>
               <td className="px-4 py-3 text-right font-mono tabular-nums">{formatMoney(baseline)}</td>
               <td className="px-4 py-3 text-right font-mono tabular-nums">
