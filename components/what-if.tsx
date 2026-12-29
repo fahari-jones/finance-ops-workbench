@@ -64,10 +64,10 @@ export function WhatIf({
                     lever.cashCents > 0 ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 >
-                  {formatSigned(lever.cashCents)}
+                  {lever.cashCents === 0 ? '+$0' : formatSigned(lever.cashCents)}
                 </td>
                 <td className="px-4 py-3 text-right font-mono tabular-nums text-muted-foreground">
-                  {formatSigned(0)}
+                  +$0
                 </td>
               </tr>
             ))}
