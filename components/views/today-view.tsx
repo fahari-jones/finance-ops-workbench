@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useBooks } from '@/components/books-context'
+import { RotateCcw } from 'lucide-react'
 import { OpeningBalances } from '@/components/opening-balances'
 import { TransactionEditor } from '@/components/transaction-editor'
+import { Button } from '@/components/ui/button'
 import { formatMoney, formatSigned } from '@/lib/proof'
 
 export function TodayView() {
@@ -25,9 +27,17 @@ export function TodayView() {
         <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
           {state.loaded ? state.status : 'Loading records from this browser…'}
         </p>
-        {state.storageNote ? (
-          <p className="text-sm text-muted-foreground">{state.storageNote}</p>
-        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/40 p-4">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Sample data is available.</strong> Load 14 prior
+          months plus the current month to explore the reports. Every sample record is labeled.
+        </p>
+        <Button type="button" variant="outline" onClick={state.resetSample} disabled={!state.loaded} className="h-10 px-4">
+          <RotateCcw aria-hidden="true" />
+          Use sample data
+        </Button>
       </div>
 
       <TransactionEditor

@@ -17,9 +17,6 @@ export function RecordsView() {
           Records live in this browser on this device. Export a backup to keep years of records
           safe, and import it here to restore them.
         </p>
-        {state.storageNote ? (
-          <p className="text-sm font-medium">{state.storageNote}</p>
-        ) : null}
         <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
           {state.loaded ? state.status : 'Loading records from this browser…'}
         </p>
@@ -83,11 +80,11 @@ export function RecordsView() {
 
       <section aria-labelledby="reset-heading" className="rounded-md border p-5">
         <h3 id="reset-heading" className="text-lg font-semibold tracking-tight">
-          Sample books
+          Sample data
         </h3>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Replace the records in this browser with the labeled sample books. Export a backup
-          first if these records matter.
+          Load 14 prior months plus the current month of labeled sample records. This replaces
+          the records in this browser, so export a backup first if they matter.
         </p>
         <Button
           type="button"
@@ -97,7 +94,7 @@ export function RecordsView() {
           className="mt-4 h-10 px-4"
         >
           <RotateCcw aria-hidden="true" />
-          Reset sample books
+          Use sample data
         </Button>
       </section>
     </div>

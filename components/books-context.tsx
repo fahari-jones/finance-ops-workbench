@@ -83,15 +83,12 @@ export function BooksProvider({ todayIso, children }: { todayIso: string; childr
         if (cancelled) return
         if (stored) {
           setBooks(stored)
-          setStatus('Your records were restored from this browser.')
+          setStatus('')
         } else {
           const sample = seedBooks(todayIso)
           setBooks(sample)
           await storeBooks(sample)
-          if (!cancelled)
-            setStatus(
-              'Sample books loaded: 14 prior months plus the current month, every record labeled sample. Enter a transaction once and every report updates.',
-            )
+          if (!cancelled) setStatus('')
         }
       } catch {
         if (!cancelled) setStatus('Browser storage could not be read, so sample books are shown.')
@@ -214,8 +211,8 @@ export function BooksProvider({ todayIso, children }: { todayIso: string; childr
   }
 
   const resetSample = () => {
-    if (!window.confirm('Replace the records in this browser with the sample books?')) return
-    persist(seedBooks(todayIso), 'Sample books restored on this device.')
+    if (!window.confirm('Replace the records in this browser with the sample data? Export a backup first if these records matter.')) return
+    persist(seedBooks(todayIso), 'Sample data loaded on this device. Every sample record is labeled.')
     setSelectedKey(currentKey)
     setWhatIf(emptyWhatIf())
   }

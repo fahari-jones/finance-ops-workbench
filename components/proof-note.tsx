@@ -10,6 +10,8 @@ export function ProofNote({ proof }: { proof: Proof }) {
   const apEnd = proof.ap.ending
   const accruedEnd = proof.balanceSheet.rows.find((row) => row.id === 'accrued')?.ending ?? 0
   const uncommitted = endingCash - apEnd - accruedEnd
+  const nextLoan = proof.values.loanPayment
+  const afterNextLoan = uncommitted - nextLoan
 
   return (
     <section
@@ -37,7 +39,11 @@ export function ProofNote({ proof }: { proof: Proof }) {
           <strong className={uncommitted < 0 ? 'text-destructive' : ''}>
             {formatMoney(uncommitted)}
           </strong>{' '}
-          uncommitted before the next loan payment.
+          uncommitted before the assumed {formatMoney(nextLoan)} next loan payment, and{' '}
+          <strong className={afterNextLoan < 0 ? 'text-destructive' : ''}>
+            {formatMoney(afterNextLoan)}
+          </strong>{' '}
+          after that payment.
         </p>
       </div>
     </section>

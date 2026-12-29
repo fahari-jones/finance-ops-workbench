@@ -20,9 +20,6 @@ export function HistoryView() {
           Picking a month opens it on the Month page, with that month&apos;s year totalled beside
           it.
         </p>
-        <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
-          {state.loaded ? state.status : 'Loading records from this browser…'}
-        </p>
       </div>
 
       <HistoryPanel
