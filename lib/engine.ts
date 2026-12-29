@@ -614,7 +614,7 @@ export function computeMonth(
     },
     {
       id: 'inventory', label: dInv >= 0 ? 'Increase in inventory' : 'Decrease in inventory',
-      cents: -dInv, kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      cents: -dInv, kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: dInv >= 0
         ? 'Cash spent on stock still sitting on the shelf.'
         : 'Stock was sold off the shelf without being replaced, freeing cash.',
@@ -622,7 +622,7 @@ export function computeMonth(
     },
     {
       id: 'prepaid', label: dPrepaid >= 0 ? 'Increase in prepaid expenses' : 'Decrease in prepaid expenses',
-      cents: -dPrepaid, kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      cents: -dPrepaid, kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: dPrepaid >= 0
         ? 'Cash paid ahead for costs not yet expensed.'
         : 'Earlier prepayments were used up without new cash leaving.',
@@ -638,7 +638,7 @@ export function computeMonth(
     },
     {
       id: 'accrued', label: dAccrued >= 0 ? 'Increase in accrued payroll' : 'Decrease in accrued payroll',
-      cents: dAccrued, kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      cents: dAccrued, kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: dAccrued >= 0
         ? 'Wages staff have earned but have not been paid yet.'
         : 'Wages owed from an earlier period were paid out.',
@@ -652,35 +652,35 @@ export function computeMonth(
   if (equipmentCashPurchases !== 0)
     lines.push({
       id: 'equipment', label: 'Equipment bought for cash', cents: -equipmentCashPurchases,
-      kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: 'Cash spent on a long-lived asset. It reaches profit slowly, through depreciation.',
       reason: 'Equipment purchase',
     })
   if (loanBorrowed !== 0)
     lines.push({
       id: 'loan-borrowed', label: 'Loan money borrowed', cents: loanBorrowed,
-      kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: 'Borrowed cash arrived. It is a liability, not revenue.',
       reason: 'Loan borrowed',
     })
   if (loanPaid !== 0)
     lines.push({
       id: 'loan', label: 'Loan principal payment', cents: -loanPaid,
-      kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: 'Repaying borrowed money uses cash but is not an expense.',
       reason: 'Loan principal repaid',
     })
   if (ownerIn !== 0)
     lines.push({
       id: 'owner-in', label: 'Owner money put in', cents: ownerIn,
-      kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: 'The owner funded the business. It is equity, not revenue.',
       reason: 'Owner contribution',
     })
   if (ownerOut !== 0)
     lines.push({
       id: 'owner-out', label: 'Owner draws', cents: -ownerOut,
-      kind: 'adjustment', link: { href: '#transactions', text: 'From daily transactions' },
+      kind: 'adjustment', link: { href: '/today', text: 'From daily transactions' },
       meaning: 'The owner took cash out. It is equity, not an expense.',
       reason: 'Owner draws',
     })
@@ -906,8 +906,87 @@ export function computeMonth(
   }
 }
 
-export function computeHistory(books: Books, throughKey: string): MonthResult[] {
-  return monthKeys(books, throughKey).map((key) => computeMonth(books, key))
+/**
+ * Last month that belongs in history: the current month, or a later month
+ * only when entries actually exist there. An empty future month is never
+ * presented as history.
+ */
+export function historyThroughKey(books: Books, currentKey: string): string {
+  return books.transactions.reduce(
+    (max, t) => (t.date.slice(0, 7) > max ? t.date.slice(0, 7) : max),
+    currentKey,
+  )
+}
+
+/**
+ * Month-by-month history. When asOfIso is given, the month containing it
+ * ages receivables as of that date — the same as-of the Month page uses —
+ * so History overdue and Month overdue can never disagree. Closed months
+ * age as of their month-end.
+ */
+export function computeHistory(books: Books, throughKey: string, asOfIso?: string): MonthResult[] {
+  return monthKeys(books, throughKey).map((key) =>
+    computeMonth(books, key, emptyWhatIf(), asOfIso && monthKeyOf(asOfIso) === key ? asOfIso : undefined),
+  )
+}
+
+export type YearTotals = {
+  year: string
+  /** Months of this year included, January through the selected month. */
+  monthsThroughSelected: number
+  /** Months of this year present in the books in total. */
+  monthsRecorded: number
+  /** True when the selected month is the latest recorded month of the year. */
+  completeThroughLatest: boolean
+  netProfitCents: number
+  operatingCashFlowCents: number
+  changeInCashCents: number
+  /** Ending cash of the selected month (a balance, not a sum). */
+  endingCashCents: number
+  /** Overdue as of the selected month's as-of date (a balance, not a sum). */
+  overdueCents: number
+  /** Same totals across every recorded month of the year. */
+  fullYear: {
+    netProfitCents: number
+    operatingCashFlowCents: number
+    changeInCashCents: number
+    endingCashCents: number
+    overdueCents: number
+  }
+}
+
+/**
+ * Year totals for the selected month's year: year-to-date through the
+ * selected month, plus the full recorded year, so the Month page can show
+ * the month and its year together without opening History.
+ */
+export function yearTotalsForMonth(history: MonthResult[], selectedKey: string): YearTotals | null {
+  const year = selectedKey.slice(0, 4)
+  const yearMonths = history.filter((m) => m.monthKey.startsWith(year))
+  const selected = yearMonths.find((m) => m.monthKey === selectedKey)
+  if (!selected) return null
+  const through = yearMonths.filter((m) => m.monthKey <= selectedKey)
+  const sum = (months: MonthResult[], pick: (m: MonthResult) => number) =>
+    months.reduce((total, m) => total + pick(m), 0)
+  const latest = yearMonths[yearMonths.length - 1]
+  return {
+    year,
+    monthsThroughSelected: through.length,
+    monthsRecorded: yearMonths.length,
+    completeThroughLatest: selected.monthKey === latest.monthKey,
+    netProfitCents: sum(through, (m) => m.summary.netProfitCents),
+    operatingCashFlowCents: sum(through, (m) => m.summary.operatingCashFlowCents),
+    changeInCashCents: sum(through, (m) => m.summary.changeInCashCents),
+    endingCashCents: selected.summary.endingCashCents,
+    overdueCents: selected.summary.overdueCents,
+    fullYear: {
+      netProfitCents: sum(yearMonths, (m) => m.summary.netProfitCents),
+      operatingCashFlowCents: sum(yearMonths, (m) => m.summary.operatingCashFlowCents),
+      changeInCashCents: sum(yearMonths, (m) => m.summary.changeInCashCents),
+      endingCashCents: latest.summary.endingCashCents,
+      overdueCents: latest.summary.overdueCents,
+    },
+  }
 }
 
 export type YearRollup = {

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import {
   computeHistory,
   computeMonth,
+  historyThroughKey,
   monthKeyOf,
   rollupYears,
+  yearTotalsForMonth,
   type Books,
   type Transaction,
 } from '../lib/engine'
@@ -238,6 +241,61 @@ check('bridge identity holds with every transaction type in one month', () => {
   const bridge = jan.proof.checks.find((c) => c.id === 'bridge-cash')
   assert.equal(bridge?.ok, true, bridge?.detail)
   assert.equal(jan.ending.cash - jan.beginning.cash, jan.proof.bridge.change)
+})
+
+check('history ends at the current month — no empty future month', () => {
+  assert.equal(historyThroughKey(books, currentKey), currentKey)
+  const history = computeHistory(books, historyThroughKey(books, currentKey), today)
+  assert.equal(history[history.length - 1].monthKey, currentKey)
+  assert.ok(!history.some((m) => m.monthKey > currentKey))
+})
+
+check('history overdue matches the Month page as-of for the current month', () => {
+  const history = computeHistory(books, currentKey, today)
+  const last = history[history.length - 1]
+  assert.equal(last.asOfIso, today)
+  assert.equal(last.summary.overdueCents, current.arReport.totalOverdueCents)
+  assert.equal(last.summary.overdueCents, D(3050))
+  // Closed months still age as of their own month-end.
+  const november = history[history.length - 2]
+  assert.equal(november.asOfIso, '2026-11-30')
+})
+
+check('year totals for the selected month total its year together', () => {
+  const history = computeHistory(books, currentKey, today)
+  const totals = yearTotalsForMonth(history, currentKey)
+  assert.ok(totals)
+  assert.equal(totals.year, '2026')
+  assert.equal(totals.monthsThroughSelected, 12)
+  assert.equal(totals.monthsRecorded, 12)
+  assert.equal(totals.completeThroughLatest, true)
+  const year2026 = rollupYears(history).find((y) => y.year === '2026')
+  assert.ok(year2026)
+  assert.equal(totals.netProfitCents, year2026.netProfitCents)
+  assert.equal(totals.operatingCashFlowCents, year2026.operatingCashFlowCents)
+  assert.equal(totals.changeInCashCents, year2026.changeInCashCents)
+  assert.equal(totals.endingCashCents, D(9000))
+  assert.equal(totals.overdueCents, D(3050))
+  assert.equal(totals.fullYear.netProfitCents, totals.netProfitCents)
+  // A mid-year month shows year-to-date through that month, full year beside it.
+  const june = yearTotalsForMonth(history, '2026-06')
+  assert.ok(june)
+  assert.equal(june.monthsThroughSelected, 6)
+  assert.equal(june.completeThroughLatest, false)
+  assert.equal(june.fullYear.netProfitCents, totals.netProfitCents)
+  assert.ok(june.netProfitCents !== june.fullYear.netProfitCents)
+})
+
+check('separate pages exist as routes over the shared books', () => {
+  for (const route of ['today', 'month', 'history', 'records']) {
+    assert.ok(existsSync(`app/${route}/page.tsx`), `missing app/${route}/page.tsx`)
+  }
+  assert.ok(existsSync('components/books-context.tsx'))
+  assert.ok(existsSync('components/workbench-nav.tsx'))
+  // Obsolete Stage 1 components must not come back.
+  for (const stale of ['invoice-editor', 'receivables-workbench', 'scenario-picker']) {
+    assert.ok(!existsSync(`components/${stale}.tsx`), `obsolete ${stale} present`)
+  }
 })
 
 console.log(`\n${passed} checks passed`)

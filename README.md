@@ -72,7 +72,7 @@ Stage 2 expands the same sample company around the original question. It adds:
 
 In the default Typical month, both balance sheets balance, equity rises by net profit, receivable and payable buckets reconcile, there are no duplicate bills, and cash reconciles to the bank.
 
-## Private preview: one-entry unified engine
+## Stage 3 preview: one-entry unified engine, separate pages
 
 The transitional daily-entry preview had a real flaw: a $1,000 invoice entered in the daily log could also be typed into revenue and open invoices at month-end, counting it twice. This private copy removes the second system. There is one transaction list, and every report is derived from opening balances plus those transactions:
 
@@ -83,7 +83,14 @@ The transitional daily-entry preview had a real flaw: a $1,000 invoice entered i
 - Opening accounts receivable/payable are the sum of opening open invoices/bills, so the list and the balance cannot disagree. Corrections edit a transaction and every affected month recalculates; void keeps a record visible while posting nothing.
 - The labeled sample company carries 14 prior months of daily transactions into the current month, which still proves $6,000 net profit, $3,000 operating cash flow, cash down $1,000 to $9,000, receivables $6,250 to $10,250, payables $3,000 to $4,500, balance sheet $31,250 to $38,250, and a $0 bank difference. Posting-rule and double-count tests run with `npm test`.
 
-Records are kept in the browser's own storage (IndexedDB, with a localStorage fallback), so they survive closing the browser and turning the computer off, and the page asks the browser for persistent storage to protect them from automatic cleanup. They are not sent to Fahari, GitHub, or Vercel and do not sync across devices. Clearing the site's browser data, switching browsers, or private browsing can remove them, so the page includes JSON backup export/import for the full books and CSV export for transactions. This is not an account system yet; a server database later would store the same transaction model per user so records follow the business across devices.
+The workbench is organized as connected pages over one shared set of books, instead of one long page:
+
+- **Today** (`/today`) — daily transaction entry at the top, the current month's transactions, and opening balances collapsed. Opening open items are collapsed separately.
+- **Month** (`/month`) — the answer first, that month's year totalled together (year-to-date and full recorded year: profit, operating cash flow, change in cash, ending cash, overdue), the analyst read and department cards, and the profit-to-cash bridge. Income statement, receivables, payables, balance sheet, bank proof, and what-if detail start collapsed; paid invoices stay collapsed inside receivables.
+- **History** (`/history`) — month-over-month comparison, history by year, and paid invoice history, all collapsed until opened. History ends at the current month; no empty future month is shown as history. Overdue is as of each month-end, and as of today for the current month — the same as-of date the Month page uses, so the two pages cannot disagree.
+- **Records** (`/records`) — storage status, JSON backup export/import, CSV export, and the one reset for the sample books.
+
+Records are kept in the browser's own storage (IndexedDB, with a localStorage fallback), so they survive closing the browser and turning the computer off, and the site asks the browser for persistent storage to protect them from automatic cleanup. They are not sent to Fahari, GitHub, or Vercel and do not sync across devices. Clearing the site's browser data, switching browsers, or private browsing can remove them, so Records includes JSON backup export/import for the full books and CSV export for transactions. This is not an account system yet; a server database later would store the same transaction model per user so records follow the business across devices.
 
 ## Roadmap
 
@@ -121,6 +128,10 @@ Stage 1 began as a view-only sample. Before presenting the project publicly, I a
 ### December 29, 2026 — Enter once, derive everything
 
 Daily entry beside editable month-end inputs invited double-counting: the same invoice could be entered in both places. I unified them into one transaction source with explicit posting rules. Reports are calculated, never typed, so an event cannot be counted twice. The tool still stays inside the profit-to-cash proof; it is not a general accounting suite.
+
+### December 29, 2026 — Separate pages, one set of books
+
+Daily entry at the bottom of one long report made the tool hard to use every day, and years of paid invoices forced a long scroll. I split the workbench into Today, Month, History, and Records pages over the same shared books, collapsed long detail until it is opened, and put each month's year totals on the Month page so a month is never read without its year. Separate pages do not mean separate data.
 
 ### December 29, 2026 — Stay inside the proof
 

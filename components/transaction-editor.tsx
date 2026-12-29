@@ -58,12 +58,17 @@ export function TransactionEditor({
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
 
+  const sortTxns = (list: Transaction[]) =>
+    [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
   const monthTxns = useMemo(
-    () =>
-      transactions
-        .filter((t) => t.opening || t.date.slice(0, 7) === monthKey)
-        .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)),
+    () => sortTxns(transactions.filter((t) => !t.opening && t.date.slice(0, 7) === monthKey)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [transactions, monthKey],
+  )
+  const openingTxns = useMemo(
+    () => sortTxns(transactions.filter((t) => t.opening)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [transactions],
   )
   const options = type === 'customer-payment' ? invoiceOptions : billOptions
 
@@ -249,7 +254,7 @@ export function TransactionEditor({
         <h3 className="text-lg font-semibold">
           {monthLabel} transactions
           <span className="ml-2 text-sm font-normal text-muted-foreground">
-            (opening open items shown first; sample records labeled)
+            (sample records labeled; opening items are collapsed below)
           </span>
         </h3>
         {monthTxns.length === 0 ? (
@@ -300,6 +305,53 @@ export function TransactionEditor({
               </li>
             ))}
           </ul>
+        )}
+
+        {openingTxns.length > 0 && (
+          <details className="rounded-md border p-4">
+            <summary className="cursor-pointer text-sm font-medium">
+              Opening open items ({openingTxns.length}) — already open when the books started.
+              Open only to review or correct them.
+            </summary>
+            <ul className="mt-3 flex max-h-80 flex-col divide-y divide-border overflow-y-auto text-sm">
+              {openingTxns.map((txn) => (
+                <li
+                  key={txn.id}
+                  className={`flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between ${
+                    txn.voided ? 'opacity-50' : ''
+                  }`}
+                >
+                  <span className={txn.voided ? 'line-through' : ''}>
+                    <span className="font-medium">
+                      {formatDate(parseIsoDate(txn.date) ?? new Date())}
+                    </span>{' '}
+                    · {txnTypeLabel(txn.type)}
+                    {txn.party ? ` · ${txn.party}` : ''}
+                    {txn.type !== 'note'
+                      ? ` · ${formatMoney(parseAmountCents(txn.amount) ?? 0)}`
+                      : ''}
+                    {txn.ref ? ` · ${txn.ref}` : ''}
+                    <span className="ml-2 font-mono text-xs uppercase tracking-widest text-primary">Opening</span>
+                    {txn.sample ? (
+                      <span className="ml-2 font-mono text-xs uppercase tracking-widest text-primary">Sample</span>
+                    ) : null}
+                  </span>
+                  <span className="flex shrink-0 gap-1">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => startEdit(txn)} aria-label={`Edit opening ${txnTypeLabel(txn.type)}`}>
+                      <Pencil aria-hidden="true" /> Edit
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onVoidToggle(txn)} aria-label={`${txn.voided ? 'Unvoid' : 'Void'} opening ${txnTypeLabel(txn.type)}`}>
+                      {txn.voided ? <RotateCcw aria-hidden="true" /> : <Ban aria-hidden="true" />}
+                      {txn.voided ? 'Unvoid' : 'Void'}
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onDelete(txn)} aria-label={`Delete opening ${txnTypeLabel(txn.type)}`}>
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         <p className="text-sm leading-relaxed text-muted-foreground">
           Corrections: edit a transaction and every month it touches recalculates. Void keeps the
