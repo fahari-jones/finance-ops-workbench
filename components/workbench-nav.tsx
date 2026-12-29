@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 export const WORKBENCH_PAGES = [
-  { href: '/today', label: 'Today', hint: 'Enter the day once' },
-  { href: '/month', label: 'Month', hint: 'Answer, bridge, decisions' },
-  { href: '/history', label: 'History', hint: 'Months and years' },
-  { href: '/records', label: 'Records', hint: 'Backup and storage' },
+  { href: '/today', label: 'Today', hint: 'Daily transactions' },
+  { href: '/month', label: 'Month', hint: 'Monthly analysis' },
+  { href: '/history', label: 'History', hint: 'Prior periods' },
+  { href: '/records', label: 'Records', hint: 'Backup & storage' },
 ] as const
 
 export function WorkbenchNav() {

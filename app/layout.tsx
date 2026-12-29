@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { connection } from 'next/server'
 import { BooksProvider } from '@/components/books-context'
+import { StorageNotice } from '@/components/storage-notice'
 import { WorkbenchNav } from '@/components/workbench-nav'
 import { todayIsoDate } from '@/lib/receivables'
 import './globals.css'
@@ -21,7 +22,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Why Profit Isn't Cash — Finance Operations Workbench",
   description:
-    'One set of books, four pages: enter the day once on Today, read the Month analysis with its year totalled, compare History across months and years, and keep Records backed up. Every report is calculated from the transaction list.',
+    'Daily bookkeeping and monthly profit-to-cash analysis for small businesses. Transactions update receivables, payables, financial statements, cash-flow analysis, and history from the same records.',
   icons: {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
@@ -52,17 +53,21 @@ export default async function RootLayout({
         <BooksProvider todayIso={todayIso}>
           <div className="min-h-screen">
             <header className="border-b">
-              <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-8 md:px-6 md:py-10">
-                <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                  Finance Operations Workbench
-                </p>
-                <h1 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">
-                  {"Why Profit Isn't Cash"}
-                </h1>
-                <p className="max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-                  Built for the person who has to decide, using the numbers accounting keeps
-                  honest. One set of books — pick the page you need.
-                </p>
+              <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:px-6 md:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] lg:items-start">
+                <div className="flex flex-col gap-3">
+                  <p className="font-mono text-xs uppercase tracking-widest text-primary">
+                    Finance Operations Workbench
+                  </p>
+                  <h1 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">
+                    {"Why Profit Isn't Cash"}
+                  </h1>
+                  <p className="max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
+                    Daily bookkeeping and monthly profit-to-cash analysis for small businesses.
+                    Record transactions once; receivables, payables, financial statements,
+                    cash-flow analysis, and history update from the same records.
+                  </p>
+                </div>
+                <StorageNotice />
               </div>
               <WorkbenchNav />
             </header>
@@ -72,10 +77,9 @@ export default async function RootLayout({
             <footer className="border-t">
               <div className="mx-auto max-w-5xl px-4 py-8 md:px-6">
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Sample records are labeled. Enter each event once; every report is calculated
-                  from the transaction list. Records stay only in this browser on this device and
-                  do not sync; export a backup on the Records page to keep them. Built to prove
-                  why profit isn&apos;t cash.
+                  Sample records are labeled. Reports are calculated from the transaction list.
+                  Records remain in this browser on this device and do not sync; use Records to
+                  export or restore a backup.
                 </p>
               </div>
             </footer>

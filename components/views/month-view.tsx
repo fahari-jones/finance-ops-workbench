@@ -60,7 +60,7 @@ export function MonthView() {
         </div>
       </div>
 
-      <ProofSection id="answer" title="The answer first" lead="Profit earned versus cash moved this month.">
+      <ProofSection id="answer" title="Monthly summary" lead="Net profit, operating cash flow, and the change in cash for the selected month.">
         <AnswerCards proof={proof} />
       </ProofSection>
 
@@ -70,7 +70,7 @@ export function MonthView() {
 
       <ProofSection
         id="decisions"
-        title="Analyst read: what to do first"
+        title="Analyst review and recommended actions"
         lead="Generated from this month’s transactions and ranked for action."
       >
         <ProofNote proof={proof} />
@@ -129,7 +129,7 @@ export function MonthView() {
           increaseLabel="Increase in accounts payable"
           increaseCents={proof.ap.increase}
           bridgeEffectCents={proof.ap.increase}
-          explanation="Bills were recognized before the cash left, so unpaid bills temporarily protected cash — but that cash is already spoken for. A bill entered once raises the expense and the payable together; paying it later moves cash without counting the expense again."
+          explanation="Bills were recognized before the cash left, so unpaid bills temporarily preserved cash, although that cash is committed to the unpaid bills. A bill entered once raises the expense and the payable together; paying it later moves cash without counting the expense again."
         />
         <PayablesBuckets report={month.apReport} />
       </CollapsibleSection>
@@ -144,7 +144,7 @@ export function MonthView() {
 
       <CollapsibleSection
         id="bank"
-        title="Bank proof"
+        title="Bank reconciliation"
         summary={`Calculated ending cash ${formatMoney(proof.bank.calculated)} · difference ${formatMoney(proof.bank.difference)}. Open to enter the bank statement balance.`}
       >
         <BankProof

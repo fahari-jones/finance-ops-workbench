@@ -11,7 +11,7 @@ export function RecordsView() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h2 className="text-balance text-2xl font-semibold tracking-tight">
-          Records — backup and storage
+          Records — backup & storage
         </h2>
         <p className="max-w-3xl text-pretty leading-relaxed text-muted-foreground">
           Records live in this browser on this device. Export a backup to keep years of records

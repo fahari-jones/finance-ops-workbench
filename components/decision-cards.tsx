@@ -70,7 +70,7 @@ export function DecisionCards({
     {
       team: 'Finance',
       question: 'Cash already committed',
-      answer: `Of ${formatMoney(proof.bridge.endingCash)} in the bank, ${formatMoney(committed)} is spoken for: ${formatMoney(ap.totalOpenCents)} in open bills (${formatMoney(ap.overdueCents + ap.dueWithin7Cents)} overdue or due within 7 days), ${formatMoney(accruedEnd)} in accrued payroll, and an assumed ${formatMoney(nextLoan)} next loan payment. That leaves ${formatMoney(free)} free. Equipment (${formatMoney(v.equipmentPurchase)}) and loan principal (${formatMoney(v.loanPayment)}) already left this month.`,
+      answer: `Of ${formatMoney(proof.bridge.endingCash)} in the bank, ${formatMoney(committed)} is already committed: ${formatMoney(ap.totalOpenCents)} in open bills (${formatMoney(ap.overdueCents + ap.dueWithin7Cents)} overdue or due within 7 days), ${formatMoney(accruedEnd)} in accrued payroll, and an assumed ${formatMoney(nextLoan)} next loan payment. That leaves ${formatMoney(free)} available before other commitments. Equipment (${formatMoney(v.equipmentPurchase)}) and loan principal (${formatMoney(v.loanPayment)}) already left this month.`,
       negative: free < 0,
     },
     {

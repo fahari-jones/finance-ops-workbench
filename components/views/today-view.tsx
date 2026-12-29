@@ -15,11 +15,12 @@ export function TodayView() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h2 className="text-balance text-2xl font-semibold tracking-tight">
-          Today — enter the day once
+          Today — daily transactions
         </h2>
         <p className="max-w-3xl text-pretty leading-relaxed text-muted-foreground">
-          Record what happened today. The Month analysis and the History build themselves from
-          these entries — there is no second place to type the same invoice or bill at month-end.
+          Record invoices, payments, bills, expenses, and other daily activity. Monthly reports
+          and history update from these transactions, so the same event does not need to be
+          entered again at month-end.
         </p>
         <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
           {state.loaded ? state.status : 'Loading records from this browser…'}
@@ -55,7 +56,7 @@ export function TodayView() {
           <Link href="/month" className="font-medium text-primary underline-offset-4 hover:underline">
             See the Month analysis
           </Link>{' '}
-          for the answer, the bridge, and what to do first.
+          for the monthly summary, profit-to-cash bridge, and recommended actions.
         </p>
       </div>
 

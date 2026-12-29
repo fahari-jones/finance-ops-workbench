@@ -67,8 +67,8 @@ export function BankProof({
           </p>
           <p className="text-sm">
             {reconciles
-              ? `The books and the bank statement both show ${formatMoney(calculated)}. The profit-to-cash proof is complete.`
-              : `The bank shows ${formatMoney(statement)}; the books show ${formatMoney(calculated)}. The difference is ${formatSigned(difference)}. The proof is not finished until this difference is explained — look for deposits in transit, uncleared checks, bank fees, or a missing entry.`}
+              ? `The books and the bank statement both show ${formatMoney(calculated)}. The calculated cash balance agrees with the bank statement.`
+              : `The bank shows ${formatMoney(statement)}; the books show ${formatMoney(calculated)}. The difference is ${formatSigned(difference)}. This difference needs to be investigated — look for deposits in transit, uncleared checks, bank fees, or a missing entry.`}
           </p>
         </div>
       </div>

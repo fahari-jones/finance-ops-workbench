@@ -17,7 +17,7 @@ export function ProofNote({ proof }: { proof: Proof }) {
       className="flex flex-col gap-3 rounded-md border-t-4 border-primary bg-muted p-6"
     >
       <h3 id="proof-note-heading" className="text-lg font-semibold">
-        Analyst read
+        Analyst review
       </h3>
       <div className="flex max-w-prose flex-col gap-3 leading-relaxed">
         <p>
