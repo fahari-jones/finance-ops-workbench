@@ -40,8 +40,8 @@ export function WhatIf({
           <thead className="bg-muted">
             <tr>
               <th scope="col" className="px-4 py-3 text-left font-medium">Choice</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Ending cash effect</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Net profit effect</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">Ending cash</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">Net profit</th>
             </tr>
           </thead>
           <tbody>

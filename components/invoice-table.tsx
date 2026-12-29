@@ -103,7 +103,7 @@ export function InvoiceTable({ report }: { report: AgingReport }) {
         <details className="rounded-md border p-4">
           <summary className="cursor-pointer text-sm font-medium">
             Paid invoices ({paidInvoices.length}, {formatCurrency(paidTotal)}) — excluded from
-            every total. Open only if you want the list.
+            every total. The list is inside.
           </summary>
           <ul className="mt-3 flex max-h-80 flex-col divide-y divide-border overflow-y-auto text-sm text-muted-foreground">
             {paidInvoices.map((inv) => (

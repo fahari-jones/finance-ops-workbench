@@ -71,10 +71,6 @@ export function RecordsView() {
             against automatic cleanup; when it is not granted, the exported backup is the
             long-term safety copy.
           </p>
-          <p>
-            There is no account or server copy yet. The backup file is how records move between
-            devices today.
-          </p>
         </div>
       </details>
 

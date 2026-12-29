@@ -24,6 +24,10 @@ export function StorageNotice() {
         them, so export a backup to keep years of records safe.
       </p>
       <p className="mt-3">{persistentStatus}</p>
+      <p className="mt-3">
+        There is no account or server copy yet. The backup file is how records move between
+        devices today.
+      </p>
     </aside>
   )
 }

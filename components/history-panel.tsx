@@ -41,13 +41,13 @@ export function HistoryPanel({ history, selectedKey, onSelectMonth }: Props) {
         title="Month-over-month comparison"
         summary={
           first && latest
-            ? `${history.length} months, ${first.label} through ${latest.label}. Overdue is as of each month-end, and as of today for the current month. Open to compare, or pick a month to review it on the Month page.`
+            ? `${history.length} months, ${first.label} through ${latest.label}. Overdue is as of each month-end, and as of today for the current month. Compare months here, or pick a month to review it on the Month page.`
             : 'No months yet.'
         }
       >
         <div className="overflow-x-auto rounded-md border">
           <table className="w-full min-w-[760px] text-sm">
-            <caption className="px-4 py-3 text-left font-medium">Month-over-month comparison</caption>
+            <caption className="sr-only">Month-over-month comparison</caption>
             <thead>
               <tr className="border-y bg-muted/50 text-left">
                 <th scope="col" className="px-4 py-2 font-medium">Month</th>
@@ -94,7 +94,7 @@ export function HistoryPanel({ history, selectedKey, onSelectMonth }: Props) {
       >
         <div className="overflow-x-auto rounded-md border">
           <table className="w-full min-w-[640px] text-sm">
-            <caption className="px-4 py-3 text-left font-medium">History by year</caption>
+            <caption className="sr-only">History by year</caption>
             <thead>
               <tr className="border-y bg-muted/50 text-left">
                 <th scope="col" className="px-4 py-2 font-medium">Year</th>
@@ -126,7 +126,7 @@ export function HistoryPanel({ history, selectedKey, onSelectMonth }: Props) {
       <CollapsibleSection
         id="paid-history"
         title="Paid invoice history"
-        summary={`${paidInvoices.length} paid invoices totalling ${formatCurrency(paidTotal)}, excluded from every open total. Open only if you want the list.`}
+        summary={`${paidInvoices.length} paid invoices totalling ${formatCurrency(paidTotal)}, excluded from every open total. The list is inside.`}
       >
         {paidInvoices.length === 0 ? (
           <p className="text-sm text-muted-foreground">No paid invoices yet.</p>
